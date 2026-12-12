@@ -35,7 +35,7 @@ flowchart LR
 
 - Attached the role to the instance
 
-Screenshot: `screenshots/01-least-privilege-policy.png`
+![least privilege policy](screenshots/01-least-privilege-policy.png)
 
 ## 2. Testing it
 
@@ -48,7 +48,7 @@ cat downloaded.txt
 
 Upload and download both worked.
 
-Screenshot: `screenshots/02-upload-works.png`
+![upload works](screenshots/02-upload-works.png)
 
 Then I checked what the role could **not** do:
 
@@ -62,7 +62,7 @@ ls ~/.aws/credentials
 - `get-caller-identity` showed the instance running as `assumed-role/ec2-s3-upload-role/<instance-id>`
 - `~/.aws/credentials` doesn't exist, so no keys are stored on the server
 
-Screenshot: `screenshots/03-denied-identity-no-keys.png`
+![denied identity no keys](screenshots/03-denied-identity-no-keys.png)
 
 **Note:** the AWS CLI does create `~/.aws/cli/cache/` on first use. It holds only a session ID, not credentials.
 
@@ -82,7 +82,9 @@ I changed the policy to full S3 access on all resources:
 
 **Result:** the same instance could now list every bucket in the account and read the contents of my unrelated static-website bucket.
 
-Screenshots: `screenshots/04-broad-policy.png`, `screenshots/05-broad-policy-lists-all-buckets.png`
+![broad policy](screenshots/04-broad-policy.png)
+
+![broad policy lists all buckets](screenshots/05-broad-policy-lists-all-buckets.png)
 
 **Why it matters:** if an attacker gets a shell on the instance, or finds a bug that lets them make requests from it, they can use the role's credentials too. The broader the role, the more they can read, change, or delete. I restored the least-privilege policy afterwards.
 
@@ -108,5 +110,5 @@ Screenshots: `screenshots/04-broad-policy.png`, `screenshots/05-broad-policy-lis
 - Instances that still allow IMDSv1
 
 ## 7. Next steps
-- Rebuild the VPC, bucket, and role in **Terraform**, and scan them with **Checkov**
+- Rebuild the role and the VPC in **Terraform** and scan them with **Checkov** (I did this for an S3 bucket in [terraform-checkov-s3](https://github.com/lousyscript/terraform-checkov-s3))
 - Build a mini-CSPM in Python (boto3) that flags the findings above
